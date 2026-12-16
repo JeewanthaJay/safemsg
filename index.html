@@ -1,0 +1,2091 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeMsg — Scam & Link Checker</title>
+  <meta name="description" content="SafeMsg helps you check suspicious WhatsApp messages, SMS, and links for common scam signs. Private, simple, and made for everyone.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --muted2: #64748B;
+      --border: #E2E8F0;
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --teal-soft: #F0FDFA;
+      --blue: #1D4ED8;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --green: #16A34A;
+      --green-bg: #F0FDF4;
+      --green-border: #BBF7D0;
+      --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 6px 16px rgba(15,23,42,0.04);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Source Sans 3', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text);
+      background: linear-gradient(180deg, #EEF6F6 0%, var(--bg) 220px);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .page-wrap {
+      padding: 20px 16px 40px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .desktop-note {
+      text-align: center;
+      color: var(--muted2);
+      font-size: 15px;
+      margin: 0 0 14px;
+      display: none;
+    }
+    @media (min-width: 700px) {
+      .desktop-note { display: block; }
+      .page-wrap { padding-top: 28px; }
+    }
+    .device-frame {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #FBFDFD;
+      border: 1px solid #D9E5E5;
+      border-radius: 28px;
+      box-shadow: 0 8px 28px rgba(15,23,42,0.08), 0 1px 3px rgba(15,23,42,0.05);
+      padding: 10px;
+    }
+    .app {
+      background: var(--bg);
+      border-radius: 20px;
+      border: 1px solid #E6ECEC;
+      overflow: hidden;
+      min-height: 760px;
+    }
+    /* Header */
+    .header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(180deg, #0F766E 0%, #0B6560 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15,118,110,0.2);
+    }
+    .logo svg { width: 26px; height: 26px; display: block; }
+    .brand-name {
+      font-size: 26px;
+      font-weight: 700;
+      color: #134E4A;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+    .brand-tag {
+      font-size: 13px;
+      color: var(--muted2);
+      display: block;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: #F1F5F9;
+      border: 1px solid #DDE5EE;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      min-height: 44px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #475569;
+      min-width: 52px;
+      min-height: 36px;
+      transition: all 0.18s ease;
+      line-height: 1;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: var(--teal);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+    }
+    .lang-btn:focus-visible, .help-btn:focus-visible, .paste-btn:focus-visible,
+    .clear-btn:focus-visible, .check-btn:focus-visible, .sample-chip:focus-visible,
+    .action-btn:focus-visible, .tab-btn:focus-visible, .modal-close:focus-visible,
+    .copy-btn:focus-visible, .wa-btn:focus-visible {
+      outline: 3px solid #99F6E4;
+      outline-offset: 2px;
+    }
+    .help-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #D7E3E3;
+      background: #FFFFFF;
+      color: #0F5F5A;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .help-btn:hover { background: #F7FAFA; }
+    .help-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 18px 0;
+      background: var(--bg);
+    }
+    .tab-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #D8E3E3;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .tab-btn[aria-selected="true"] {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 2px 8px rgba(15,118,110,0.18);
+    }
+    .tab-btn:not([aria-selected="true"]):hover { background: #F8FAFA; }
+
+    .main { padding: 18px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-card { padding: 22px 20px 20px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal);
+      background: #ECFEFF;
+      border: 1px solid #CCFBF1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+    .eyebrow svg { width: 16px; height: 16px; }
+    h1 {
+      font-size: 28px;
+      line-height: 1.25;
+      margin: 0 0 10px;
+      color: #0F172A;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+    .input-label {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 8px;
+    }
+    .textarea-wrap { position: relative; }
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      resize: vertical;
+      padding: 16px;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      font-size: 18px;
+      line-height: 1.65;
+      background: #FCFDFE;
+      color: var(--text);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    textarea::placeholder { color: #7C8A9A; }
+    textarea:hover { border-color: #94A3B8; }
+    textarea:focus {
+      outline: none;
+      border-color: #0F766E;
+      box-shadow: 0 0 0 4px rgba(15,118,110,0.1);
+      background: #FFFFFF;
+    }
+    .input-meta {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .char-count {
+      font-size: 14px;
+      color: #64748B;
+      padding-top: 6px;
+    }
+    .input-tools {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .paste-btn, .clear-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .paste-btn svg, .clear-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .paste-btn { background: #F8FAFC; }
+    .paste-btn:hover, .clear-btn:hover { background: #F1F5F9; }
+    .clear-btn { color: #64748B; }
+
+    .privacy-badge {
+      margin-top: 16px;
+      padding: 14px 14px;
+      background: #F0FDF9;
+      border: 1px solid #CCFBEF;
+      border-radius: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: #115E59;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .privacy-badge svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px; color: #0F766E; }
+    .privacy-badge strong { display: block; color: #134E4A; margin-bottom: 2px; font-size: 16px; }
+
+    .check-btn {
+      margin-top: 18px;
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15,118,110,0.22);
+      transition: background 0.18s ease, transform 0.06s ease;
+    }
+    .check-btn:hover { background: var(--teal-dark); }
+    .check-btn:active { transform: translateY(1px); }
+    .check-btn:disabled { opacity: 0.75; cursor: not-allowed; transform: none; }
+    .check-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+    .inline-msg {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 17px;
+      line-height: 1.6;
+      display: none;
+    }
+    .inline-msg.show { display: flex; gap: 10px; align-items: flex-start; }
+    .inline-msg.warn { background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412; }
+    .inline-msg.info { background: #F0F9FF; border: 1px solid #BAE6FD; color: #075985; }
+    .inline-msg svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Loading */
+    .loading-bar {
+      display: none;
+      margin-top: 18px;
+      padding: 18px 16px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      align-items: center;
+      gap: 14px;
+      color: #334155;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .loading-bar.show { display: flex; }
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid #D1E7E5;
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Samples */
+    .samples { margin-top: 22px; }
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1E293B;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title svg { width: 22px; height: 22px; color: var(--teal); flex-shrink: 0; }
+    .section-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .sample-list { display: flex; flex-direction: column; gap: 10px; }
+    .sample-chip {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1px solid #D7E2EA;
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+      transition: all 0.16s ease;
+    }
+    .sample-chip:hover { border-color: #94B8B5; background: #FAFDFD; }
+    .sample-chip:active { transform: translateY(1px); }
+    .sample-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .sample-icon.danger { background: #FEF2F2; color: #DC2626; }
+    .sample-icon.warn { background: #FFFBEB; color: #D97706; }
+    .sample-icon.safe { background: #F0FDF4; color: #16A34A; }
+    .sample-text { flex: 1; min-width: 0; }
+    .sample-name {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+    .sample-desc {
+      display: block;
+      font-size: 15px;
+      color: #64748B;
+      line-height: 1.5;
+    }
+    .sample-arrow { color: #94A3B8; margin-top: 8px; flex-shrink: 0; }
+    .sample-arrow svg { width: 20px; height: 20px; display: block; }
+    /* Result */
+    .result-wrap {
+      margin-top: 24px;
+      display: none;
+    }
+    .result-wrap.show { display: block; }
+    .result-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    .verdict-banner {
+      padding: 22px 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-bottom: 1px solid transparent;
+    }
+    .verdict-banner.high { background: var(--red-bg); border-bottom-color: var(--red-border); }
+    .verdict-banner.caution { background: var(--amber-bg); border-bottom-color: var(--amber-border); }
+    .verdict-banner.safe { background: var(--green-bg); border-bottom-color: var(--green-border); }
+    .verdict-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .verdict-banner.high .verdict-icon { background: #FEE2E2; color: var(--red); }
+    .verdict-banner.caution .verdict-icon { background: #FEF3C7; color: #B45309; }
+    .verdict-banner.safe .verdict-icon { background: #DCFCE7; color: #15803D; }
+    .verdict-icon svg { width: 30px; height: 30px; display: block; }
+    .verdict-label {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .verdict-banner.high .verdict-label { color: #B91C1C; }
+    .verdict-banner.caution .verdict-label { color: #B45309; }
+    .verdict-banner.safe .verdict-label { color: #15803D; }
+    .verdict-title {
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #0F172A;
+    }
+    .verdict-summary {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .result-body { padding: 20px; }
+    .result-block { margin-bottom: 22px; }
+    .result-block:last-child { margin-bottom: 0; }
+    .block-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1E293B;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .block-title .num {
+      width: 28px;
+      height: 28px;
+      background: #ECFDFB;
+      color: var(--teal);
+      border: 1px solid #CCFBF1;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .reasons-list { display: flex; flex-direction: column; gap: 10px; }
+    .reason-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 14px;
+      background: #F8FAFC;
+      border: 1px solid #E8EDF2;
+      border-radius: 12px;
+      align-items: flex-start;
+    }
+    .reason-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      color: #475569;
+    }
+    .reason-icon svg { width: 20px; height: 20px; display: block; }
+    .reason-icon.red { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
+    .reason-icon.amber { background: #FFFBEB; border-color: #FDE68A; color: #D97706; }
+    .reason-icon.green { background: #F0FDF4; border-color: #BBF7D0; color: #16A34A; }
+    .reason-text {
+      font-size: 17px;
+      line-height: 1.6;
+      color: #334155;
+      padding-top: 4px;
+    }
+
+    .steps-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .step-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      background: #0F766E;
+      color: #FFFFFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .step-text { font-size: 17px; line-height: 1.65; color: #334155; }
+    .step-text strong { color: #0F172A; }
+
+    .result-actions {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 20px;
+      border-top: 1px solid #E8EDF2;
+    }
+    .action-btn {
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      width: 100%;
+    }
+    .action-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .action-btn.primary { background: #ECFEFF; color: #0F5F5A; border-color: #99F6E4; }
+    .action-btn.primary:hover { background: #D9FBF7; }
+    .action-btn.secondary { background: #FFFFFF; color: #475569; border-color: #CBD5E1; }
+    .action-btn.secondary:hover { background: #F8FAFC; }
+
+    /* Tips / Help */
+    .tips-intro { margin-bottom: 18px; }
+    .tips-intro p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.7; }
+    .golden-rules { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .rule-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    }
+    .rule-icon {
+      width: 46px;
+      height: 46px;
+      background: #F0FDFA;
+      color: var(--teal);
+      border: 1px solid #CCFBF1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rule-icon svg { width: 24px; height: 24px; }
+    .rule-title { font-size: 19px; font-weight: 700; color: #0F172A; margin: 0 0 4px; line-height: 1.3; }
+    .rule-text { margin: 0; font-size: 17px; color: #475569; line-height: 1.65; }
+
+    .contacts-card { padding: 20px; }
+    .contacts-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .contact-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid #EDF2F7;
+      align-items: flex-start;
+    }
+    .contact-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .contact-item:first-of-type { padding-top: 0; }
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1D4ED8;
+      flex-shrink: 0;
+    }
+    .contact-icon svg { width: 20px; height: 20px; }
+    .contact-name { font-size: 18px; font-weight: 700; color: #0F172A; margin: 0 0 2px; line-height: 1.3; }
+    .contact-detail { font-size: 16px; color: #475569; margin: 0; line-height: 1.6; }
+    .contact-detail a { color: #1D4ED8; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .contact-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #475569;
+      line-height: 1.65;
+    }
+
+    .footer-note {
+      padding: 18px 20px 24px;
+      text-align: center;
+      font-size: 14px;
+      color: #64748B;
+      line-height: 1.7;
+      border-top: 1px solid #E8EDF2;
+      background: #FAFCFC;
+    }
+    .footer-note p { margin: 0; }
+    .footer-note p + p { margin-top: 6px; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.2);
+      padding: 22px;
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .modal-title { font-size: 24px; font-weight: 700; color: #0F172A; margin: 0; line-height: 1.25; }
+    .modal-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: #F8FAFC; color: #0F172A; }
+    .modal-close svg { width: 22px; height: 22px; }
+    .modal-desc { margin: 0 0 14px; color: #475569; font-size: 17px; line-height: 1.65; }
+    .share-preview {
+      width: 100%;
+      min-height: 180px;
+      padding: 14px;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      background: #F8FAFC;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #1E293B;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+    .copy-btn, .wa-btn {
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .copy-btn { background: var(--teal); color: #FFFFFF; }
+    .copy-btn:hover { background: var(--teal-dark); }
+    .wa-btn { background: #FFFFFF; color: #166534; border-color: #86EFAC; }
+    .wa-btn:hover { background: #F0FDF4; }
+    .copy-btn svg, .wa-btn svg { width: 20px; height: 20px; }
+    .copy-feedback {
+      min-height: 24px;
+      margin-top: 10px;
+      font-size: 16px;
+      color: #15803D;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap; border: 0;
+    }
+    @media (max-width: 420px) {
+      .page-wrap { padding: 10px 10px 24px; }
+      .device-frame { padding: 0; border: 0; box-shadow: none; background: transparent; }
+      .app { border-radius: 0; border: 0; min-height: auto; }
+      .header { padding: 12px 14px; }
+      .brand-tag { display: none; }
+      .brand-name { font-size: 24px; }
+      .help-btn span.btn-label { display: none; }
+      .help-btn { padding: 10px; }
+      .main { padding: 14px; }
+      .hero-card { padding: 18px 16px; }
+      h1 { font-size: 26px; }
+      .verdict-title { font-size: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <p class="desktop-note" id="desktopNote">SafeMsg prototype &middot; Mobile-first demo view</p>
+    <div class="device-frame">
+      <div class="app" role="application" aria-label="SafeMsg scam checker">
+        <header class="header">
+          <div class="brand">
+            <div class="logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3L20 6V11C20 15.4 16.8 19.5 12 21C7.2 19.5 4 15.4 4 11V6L12 3Z" fill="rgba(255,255,255,0.22)" stroke="white" stroke-width="1.6"/>
+                <path d="M9 12L11 14L15.5 9.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-name">SafeMsg</div>
+              <span class="brand-tag" id="brandTag">Check messages before you trust them</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="lang-toggle" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" id="langEn" aria-pressed="true" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" id="langSi" aria-pressed="false" data-lang="si">සිං</button>
+            </div>
+            <button type="button" class="help-btn" id="helpBtn" aria-controls="panel-help" aria-label="Open help and safety tips">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M9.5 9.2C9.8 7.9 10.8 7 12.2 7C13.9 7 15 8.1 15 9.6C15 11.2 13.8 11.8 13 12.5C12.4 13 12.1 13.5 12.1 14.4V14.8" stroke-linecap="round"/>
+                <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/>
+              </svg>
+              <span class="btn-label" id="helpBtnLabel">Help</span>
+            </button>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="Main sections">
+          <button type="button" class="tab-btn" id="tab-check" role="tab" aria-selected="true" aria-controls="panel-check" data-tab="check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3L19 5.5V10.5C19 14.5 16.2 18.2 12 19.5C7.8 18.2 5 14.5 5 10.5V5.5L12 3Z"/>
+              <path d="M9.2 11.8L11.1 13.7L14.9 9.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="tabCheckLabel">Check a Message</span>
+          </button>
+          <button type="button" class="tab-btn" id="tab-help" role="tab" aria-selected="false" aria-controls="panel-help" data-tab="help">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z"/>
+              <path d="M8.5 10.2L12 7.5L15.5 10.2V16H8.5V10.2Z" stroke-linejoin="round"/>
+            </svg>
+            <span id="tabHelpLabel">Safety Tips</span>
+          </button>
+        </nav>
+
+        <main class="main">
+          <!-- CHECK PANEL -->
+          <section class="section active" id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+            <div class="card hero-card">
+              <div class="eyebrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v3M12 18v3M4.2 7.2l2.1 2.1M17.7 14.7l2.1 2.1M3 12h3M18 12h3M4.2 16.8l2.1-2.1M17.7 9.3l2.1-2.1" stroke-linecap="round"/></svg>
+                <span id="eyebrowText">A calm check before you click</span>
+              </div>
+              <h1 id="heroTitle">Got a suspicious message or link? Paste it below to check if it's safe.</h1>
+              <p class="hero-sub" id="heroSub">We’ll look for common scam signs and give you clear, simple advice. You don’t need to be a tech expert.</p>
+
+              <label class="input-label" for="messageInput" id="inputLabel">Message or link to check</label>
+              <div class="textarea-wrap">
+                <textarea id="messageInput" rows="6" maxlength="5000" placeholder="Paste your WhatsApp message, SMS, or website link here..." spellcheck="false" autocomplete="off"></textarea>
+              </div>
+
+              <div class="input-meta">
+                <div class="char-count" id="charCount">0 / 5000</div>
+                <div class="input-tools">
+                  <button type="button" class="paste-btn" id="pasteBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5H7.5A1.5 1.5 0 006 6.5v12A1.5 1.5 0 007.5 20h9a1.5 1.5 0 001.5-1.5v-12A1.5 1.5 0 0016.5 5H15" stroke-linecap="round"/><path d="M9 5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5v0A1.5 1.5 0 0113.5 7h-3A1.5 1.5 0 019 5.5z"/></svg>
+                    <span id="pasteBtnLabel">Paste</span>
+                  </button>
+                  <button type="button" class="clear-btn" id="clearBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+                    <span id="clearBtnLabel">Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="privacy-badge" aria-label="Privacy notice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 3l7 2.5V11c0 4.2-3 7.8-7 9-4-1.2-7-4.8-7-9V5.5L12 3z"/>
+                  <path d="M9.2 12.2l1.9 1.9 3.8-4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div>
+                  <strong id="privacyTitle">Private &amp; safe</strong>
+                  <span id="privacyText">Your message is checked right here on your device. It is never saved or sent anywhere.</span>
+                </div>
+              </div>
+
+              <button type="button" class="check-btn" id="checkBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5"/>
+                  <path d="M16.2 16.2L20 20" stroke-linecap="round"/>
+                </svg>
+                <span id="checkBtnLabel">Check Safety Now</span>
+              </button>
+
+              <div class="inline-msg" id="inlineMsg" role="status" aria-live="polite"></div>
+
+              <div class="loading-bar" id="loadingBar" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <span id="loadingText">Checking for common scam signs...</span>
+              </div>
+            </div>
+
+            <!-- RESULT -->
+            <div class="result-wrap" id="resultWrap" aria-live="polite">
+              <div class="card result-card" id="resultCard">
+                <div class="verdict-banner" id="verdictBanner">
+                  <div class="verdict-icon" id="verdictIcon"></div>
+                  <div>
+                    <div class="verdict-label" id="verdictLabel">Result</div>
+                    <h2 class="verdict-title" id="verdictTitle">Result</h2>
+                    <p class="verdict-summary" id="verdictSummary"></p>
+                  </div>
+                </div>
+                <div class="result-body">
+                  <div class="result-block">
+                    <h3 class="block-title"><span class="num">1</span><span id="whyTitle">Why we flagged this</span></h3>
+                    <div class="reasons-list" id="reasonsList"></div>
+                  </div>
+                  <div class="result-block">
+                    <h3 class="block-title"><span class="num">2</span><span id="nextTitle">What you should do next</span></h3>
+                    <ol class="steps-list" id="stepsList"></ol>
+                  </div>
+                  <div class="result-actions">
+                    <button type="button" class="action-btn primary" id="shareBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 8.5V6l5 4-5 4v-2.6H11c-2.6 0-4.8.8-6.5 3 .2-4.2 2.4-6.9 7.2-6.9H15z" stroke-linejoin="round"/><path d="M7 7H6a2 2 0 00-2 2v8a2 2 0 002 2h11a2 2 0 002-2v-1" stroke-linecap="round"/></svg>
+                      <span id="shareBtnLabel">Share Result with Family</span>
+                    </button>
+                    <button type="button" class="action-btn secondary" id="checkAnotherBtn">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 7h10v4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17H7v-4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 7l3 3M7 17l-3-3" stroke-linecap="round"/></svg>
+                      <span id="checkAnotherLabel">Check Another Message</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SAMPLES -->
+            <div class="samples" id="samplesSection">
+              <h2 class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1" stroke-linecap="round"/><path d="M9 5a2 2 0 002 2h2a2 2 0 002-2 2 2 0 00-2-2h-2a2 2 0 00-2 2z"/><path d="M9 12h6M9 16h4" stroke-linecap="round"/></svg>
+                <span id="samplesTitle">Try a sample message</span>
+              </h2>
+              <p class="section-sub" id="samplesSub">You can also type or paste your own message above. These samples are just for practice.</p>
+              <div class="sample-list" id="sampleList">
+                <button type="button" class="sample-chip" data-sample="bank">
+                  <span class="sample-icon danger" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5"/><path d="M5 9h14v8H5z"/><path d="M9 12v2M15 12v2M3 19h18" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="sample-text">
+                    <span class="sample-name" id="sampleBankName">Fake bank OTP scam</span>
+                    <span class="sample-desc" id="sampleBankDesc">Pretends to be a bank and asks for a secret code.</span>
+                  </span>
+                  <span class="sample-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="delivery">
+                  <span class="sample-icon danger" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7v-5z"/><circle cx="8" cy="17" r="1.7"/><circle cx="18" cy="17" r="1.7"/></svg>
+                  </span>
+                  <span class="sample-text">
+                    <span class="sample-name" id="sampleDeliveryName">Fake delivery fee message</span>
+                    <span class="sample-desc" id="sampleDeliveryDesc">Asks you to pay a small fee through a strange link.</span>
+                  </span>
+                  <span class="sample-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="prize">
+                  <span class="sample-icon warn" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7V4h8v3"/><path d="M6 7h12v3a4 4 0 01-4 4h-4a4 4 0 01-4-4V7z"/><path d="M12 14v4M8 20h8" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="sample-text">
+                    <span class="sample-name" id="samplePrizeName">Fake prize or lottery</span>
+                    <span class="sample-desc" id="samplePrizeDesc">Promises money and asks for personal details.</span>
+                  </span>
+                  <span class="sample-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <button type="button" class="sample-chip" data-sample="safe">
+                  <span class="sample-icon safe" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 2.5V11c0 4.2-3 7.8-7 9-4-1.2-7-4.8-7-9V5.5L12 3z"/><path d="M9.2 12.2l1.9 1.9 3.8-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="sample-text">
+                    <span class="sample-name" id="sampleSafeName">Safe, normal message</span>
+                    <span class="sample-desc" id="sampleSafeDesc">A normal notice with no strange link or pressure.</span>
+                  </span>
+                  <span class="sample-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <!-- HELP PANEL -->
+          <section class="section" id="panel-help" role="tabpanel" aria-labelledby="tab-help">
+            <div class="tips-intro">
+              <h2 class="section-title" style="margin-bottom:8px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.2-3 7.8-7 9-4-1.2-7-4.8-7-9V5.5L12 3z"/><path d="M12 8v4l2.5 2.5" stroke-linecap="round"/></svg>
+                <span id="tipsTitle">Simple safety tips</span>
+              </h2>
+              <p id="tipsIntro">A few golden rules can protect you from most scams. When in doubt, pause and check.</p>
+            </div>
+
+            <div class="golden-rules">
+              <div class="rule-card">
+                <div class="rule-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div>
+                  <p class="rule-title" id="rule1Title">Banks never ask for OTPs</p>
+                  <p class="rule-text" id="rule1Text">No real bank, phone company, or government office will ask for your OTP, PIN, or password in a message or call.</p>
+                </div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <p class="rule-title" id="rule2Title">Pause when a message rushes you</p>
+                  <p class="rule-text" id="rule2Text">Scammers try to make you panic. If a message says "urgent" or "act now", take a breath and check first.</p>
+                </div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07A19.5 19.5 0 013.17 10.8 19.8 19.8 0 01.11 2.14 2 2 0 012.1.04h3a2 2 0 012 1.72c.13 1 .37 1.98.72 2.92a2 2 0 01-.45 2.11L6.1 8.09a16 16 0 006.82 6.82l1.27-1.27a2 2 0 012.11-.45c.94.35 1.92.59 2.92.72a2 2 0 011.72 2.02z"/></svg>
+                </div>
+                <div>
+                  <p class="rule-title" id="rule3Title">Verify using official numbers</p>
+                  <p class="rule-text" id="rule3Text">If you are worried, call the bank or company using the phone number on their official card, website, or bill — not the number in the message.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card contacts-card">
+              <h2 class="section-title" style="margin-bottom:14px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2 4 4 0 017 2c0 5.6-7 10-7 10z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <span id="contactsTitle">Sri Lanka help &amp; official contacts</span>
+              </h2>
+              <ul class="contacts-list">
+                <li class="contact-item">
+                  <div class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12h6M12 9v6" stroke-linecap="round"/></svg>
+                  </div>
+                  <div>
+                    <p class="contact-name" id="contact1Name">Sri Lanka CERT</p>
+                    <p class="contact-detail" id="contact1Detail">Report online scams and get advice: <a href="https://www.cert.gov.lk" target="_blank" rel="noopener noreferrer">cert.gov.lk</a> &middot; Call <a href="tel:+94112691069">+94 11 269 1069</a></p>
+                  </div>
+                </li>
+                <li class="contact-item">
+                  <div class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07A19.5 19.5 0 013.17 10.8 19.8 19.8 0 01.11 2.14 2 2 0 012.1.04h3a2 2 0 012 1.72c.13 1 .37 1.98.72 2.92a2 2 0 01-.45 2.11L6.1 8.09a16 16 0 006.82 6.82l1.27-1.27a2 2 0 012.11-.45c.94.35 1.92.59 2.92.72a2 2 0 011.72 2.02z"/></svg>
+                  </div>
+                  <div>
+                    <p class="contact-name" id="contact2Name">Government Information Center</p>
+                    <p class="contact-detail" id="contact2Detail">For general government information and help, call <a href="tel:1919">1919</a>.</p>
+                  </div>
+                </li>
+                <li class="contact-item">
+                  <div class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6" stroke-linecap="round"/></svg>
+                  </div>
+                  <div>
+                    <p class="contact-name" id="contact3Name">Your bank's official hotline</p>
+                    <p class="contact-detail" id="contact3Detail">If a message mentions your bank, do not use links in the message. Call the number printed on the back of your card or on the bank's official website.</p>
+                  </div>
+                </li>
+                <li class="contact-item">
+                  <div class="contact-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="8"/><path d="M16.5 3.5L19 6" stroke-linecap="round"/></svg>
+                  </div>
+                  <div>
+                    <p class="contact-name" id="contact4Name">When in doubt, ask someone you trust</p>
+                    <p class="contact-detail" id="contact4Detail">Show the message to a family member or friend before you reply or click. A second opinion can save you money and stress.</p>
+                  </div>
+                </li>
+              </ul>
+              <div class="contact-note" id="contactNote">
+                <strong>Important:</strong> SafeMsg gives helpful guidance, but it cannot guarantee a message is real. When money or personal details are involved, always confirm through official contacts.
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer-note">
+          <p id="footerPrivacy">🔒 SafeMsg checks messages on your device only. Nothing you paste is saved or shared.</p>
+          <p id="footerDemo">Made as a helpful safety prototype for Sri Lanka &middot; Not a replacement for official advice.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shareModalTitle">Share result with family</h2>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc" id="shareModalDesc">You can send this message to a trusted family member or friend to ask for their help.</p>
+      <textarea class="share-preview" id="sharePreview" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="copy-btn" id="copyShareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M7 15H6a2 2 0 01-2-2V6a2 2 0 012-2h7a2 2 0 012 2v1"/></svg>
+          <span id="copyShareLabel">Copy message</span>
+        </button>
+        <button type="button" class="wa-btn" id="waShareBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11.5a8 8 0 01-11.9 6.9L4 19l.7-4A8 8 0 1120 11.5z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.1 0 .3 0 .4.3l.8 1.9c.1.2.1.4 0 .6l-.3.5c-.1.2-.3.4-.1.7.2.4.9 1.4 2.1 2.2 1 .7 1.5.8 1.8.6l.6-.7c.2-.2.3-.2.5-.1l1.8.8c.2.1.4.2.4.4 0 .2.1 1-.3 1.5-.4.5-1 .8-1.9.8-1 0-2.2-.3-3.7-1.2-1.6-1-2.8-2.9-3.1-3.3-.3-.5-.8-1.5-.8-2.4 0-.8.3-1.4.5-1.8z" stroke="none" fill="currentColor"/></svg>
+          <span id="waShareLabel">Open in WhatsApp</span>
+        </button>
+      </div>
+      <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+
+    // -------------------- I18N --------------------
+    var STRINGS = {
+      en: {
+        desktopNote: 'SafeMsg prototype \u00B7 Mobile-first demo view',
+        brandTag: 'Check messages before you trust them',
+        help: 'Help',
+        tabCheck: 'Check a Message',
+        tabHelp: 'Safety Tips',
+        eyebrow: 'A calm check before you click',
+        heroTitle: "Got a suspicious message or link? Paste it below to check if it's safe.",
+        heroSub: "We\u2019ll look for common scam signs and give you clear, simple advice. You don\u2019t need to be a tech expert.",
+        inputLabel: 'Message or link to check',
+        placeholder: 'Paste your WhatsApp message, SMS, or website link here...',
+        paste: 'Paste',
+        clear: 'Clear',
+        privacyTitle: 'Private & safe',
+        privacyText: 'Your message is checked right here on your device. It is never saved or sent anywhere.',
+        checkNow: 'Check Safety Now',
+        checking: 'Checking for common scam signs...',
+        samplesTitle: 'Try a sample message',
+        samplesSub: 'You can also type or paste your own message above. These samples are just for practice.',
+        sampleBankName: 'Fake bank OTP scam',
+        sampleBankDesc: 'Pretends to be a bank and asks for a secret code.',
+        sampleDeliveryName: 'Fake delivery fee message',
+        sampleDeliveryDesc: 'Asks you to pay a small fee through a strange link.',
+        samplePrizeName: 'Fake prize or lottery',
+        samplePrizeDesc: 'Promises money and asks for personal details.',
+        sampleSafeName: 'Safe, normal message',
+        sampleSafeDesc: 'A normal notice with no strange link or pressure.',
+        whyTitle: 'Why we flagged this',
+        nextTitle: 'What you should do next',
+        shareBtn: 'Share Result with Family',
+        checkAnother: 'Check Another Message',
+        tipsTitle: 'Simple safety tips',
+        tipsIntro: 'A few golden rules can protect you from most scams. When in doubt, pause and check.',
+        rule1Title: 'Banks never ask for OTPs',
+        rule1Text: 'No real bank, phone company, or government office will ask for your OTP, PIN, or password in a message or call.',
+        rule2Title: 'Pause when a message rushes you',
+        rule2Text: 'Scammers try to make you panic. If a message says "urgent" or "act now", take a breath and check first.',
+        rule3Title: 'Verify using official numbers',
+        rule3Text: 'If you are worried, call the bank or company using the phone number on their official card, website, or bill \u2014 not the number in the message.',
+        contactsTitle: 'Sri Lanka help & official contacts',
+        contact1Name: 'Sri Lanka CERT',
+        contact1Detail: 'Report online scams and get advice: <a href="https://www.cert.gov.lk" target="_blank" rel="noopener noreferrer">cert.gov.lk</a> &middot; Call <a href="tel:+94112691069">+94 11 269 1069</a>',
+        contact2Name: 'Government Information Center',
+        contact2Detail: 'For general government information and help, call <a href="tel:1919">1919</a>.',
+        contact3Name: "Your bank's official hotline",
+        contact3Detail: "If a message mentions your bank, do not use links in the message. Call the number printed on the back of your card or on the bank's official website.",
+        contact4Name: 'When in doubt, ask someone you trust',
+        contact4Detail: 'Show the message to a family member or friend before you reply or click. A second opinion can save you money and stress.',
+        contactNote: '<strong>Important:</strong> SafeMsg gives helpful guidance, but it cannot guarantee a message is real. When money or personal details are involved, always confirm through official contacts.',
+        footerPrivacy: '🔒 SafeMsg checks messages on your device only. Nothing you paste is saved or shared.',
+        footerDemo: 'Made as a helpful safety prototype for Sri Lanka &middot; Not a replacement for official advice.',
+        shareTitle: 'Share result with family',
+        shareDesc: 'You can send this message to a trusted family member or friend to ask for their help.',
+        copyMsg: 'Copy message',
+        copied: 'Copied! You can now paste it in WhatsApp.',
+        copyFail: 'Could not copy automatically. Please select the message and copy it.',
+        openWa: 'Open in WhatsApp',
+        emptyMsg: 'Please paste a message or link first, then tap "Check Safety Now".',
+        tooShort: 'That looks a bit too short to check. Please paste the full message or link.',
+        pasted: 'Message pasted. You can now check it.',
+        pasteFail: 'Could not read the clipboard. Please tap and hold in the box, then paste.',
+        cleared: 'Cleared.',
+        // verdicts
+        highLabel: 'High Risk',
+        highTitle: 'High Risk \u2014 Likely a Scam',
+        highSummary: 'This message has several common scam signs. Do not click any links, do not reply, and do not share personal details.',
+        cautionLabel: 'Be Careful',
+        cautionTitle: 'Be Careful \u2014 Warning Signs Found',
+        cautionSummary: 'This message has some warning signs. It may not be safe. Take a moment to check it before you do anything.',
+        safeLabel: 'Looks Safe',
+        safeTitle: 'Looks Safe \u2014 No Common Scam Signs Found',
+        safeSummary: 'We did not find common scam signs in this message. Still, be careful if it asks for money or personal details later.',
+        // reasons
+        r_urgency: 'It tries to rush you with urgent or scary words, so you act without thinking.',
+        r_otp: 'It asks for a secret code, password, PIN, or bank details. Real services do not ask for these in messages.',
+        r_prize: 'It promises money, a prize, or asks you to pay a fee. This is a common trick.',
+        r_link_suspicious: 'It includes a link that looks strange or does not look like an official website.',
+        r_link_short: 'It uses a short link that hides where it really goes. That can be risky.',
+        r_link_ip: 'It uses a link with numbers instead of a real website name. That is a warning sign.',
+        r_link_lookalike: 'The link looks like it is pretending to be a trusted bank or service, but the web address is not the real one.',
+        r_personal: 'It asks for personal information like your NIC number or bank details.',
+        r_family: 'It claims to be a family member in trouble and asks for money. Scammers often pretend to be a mum, dad, son, or daughter.',
+        r_toll: 'It says you owe a toll or road charge and pushes you to pay quickly. Scammers copy real toll services.',
+        r_job: 'It offers easy high pay for a remote job and asks you to reply. Scammers use this to collect personal details or money.',
+        r_account: 'It claims there is unusual activity on your account and asks you to verify urgently. Scammers copy real companies.',
+        r_tax: 'It threatens arrest or legal action over unpaid taxes and asks for immediate payment. Official agencies do not threaten this way by message.',
+        r_romance: 'A stranger contacted you out of nowhere and is asking personal questions. Scammers build trust before asking for money.',
+        r_generic_link: 'It contains a web link. Links in unexpected messages can be risky.',
+        r_no_signs: 'No urgent pressure, secret-code requests, or suspicious links were found.',
+        r_no_link_pressure: 'The message does not push you to click a strange link or share private information.',
+        r_normal_tone: 'The wording looks like a normal notice, not a scare tactic.',
+        // steps
+        s1_high: '<strong>Do not tap any links</strong> and do not reply to this message.',
+        s2_high: '<strong>Never share</strong> your OTP, PIN, password, NIC, or bank details with anyone.',
+        s3_high: '<strong>Check directly</strong> with the bank or company using their official phone number or website. If you are unsure, ask a trusted family member.',
+        s1_caution: '<strong>Do not click the link yet.</strong> Wait and double-check first.',
+        s2_caution: '<strong>Do not share</strong> any secret codes or personal details, even if the message sounds real.',
+        s3_caution: '<strong>Confirm it is real</strong> by contacting the company using an official number from their website, bill, or card.',
+        s1_safe: '<strong>Still be careful.</strong> If the message asks you to click a link later, check it again.',
+        s2_safe: '<strong>Keep private details private.</strong> Never share OTPs, PINs, or passwords by message.',
+        s3_safe: '<strong>When money is involved,</strong> confirm through the official app or official phone number.',
+        // share
+        shareHigh: 'Hi, I got a message that may be a scam (High Risk).\n\nWhy it looks risky:\n{reasons}\n\nI will not click links or share any codes. Can you help me double-check it?',
+        shareCaution: 'Hi, I got a message that looks suspicious (Be Careful).\n\nWarning signs:\n{reasons}\n\nI am not going to click anything yet. Can you help me check if it is real?',
+        shareSafe: 'Hi, I checked a message with SafeMsg and it looks safe (no common scam signs found).\n\nStill, I wanted to let you know before I take any action. Can we double-check together if needed?',
+        shareReasonPrefix: '- '
+      },
+      si: {
+        desktopNote: 'SafeMsg මූලාකෘතිය \u00B7 ජංගම දුරකථන පෙනුම',
+        brandTag: 'විශ්වාස කිරීමට පෙර පණිවිඩ පරීක්ෂා කරන්න',
+        help: 'උදව්',
+        tabCheck: 'පණිවිඩය පරීක්ෂා කරන්න',
+        tabHelp: 'ආරක්ෂිත උපදෙස්',
+        eyebrow: 'ක්ලික් කිරීමට පෙර සන්සුන්ව පරීක්ෂා කරන්න',
+        heroTitle: 'සැක සහිත පණිවිඩයක් හෝ ලින්ක් එකක් ලැබුණාද? එය ආරක්ෂිතදැයි බැලීමට මෙහි අලවන්න.',
+        heroSub: 'අපි පොදු වංචා ලක්ෂණ බලලා පැහැදිලි, සරල උපදෙස් දෙන්නම්. තාක්ෂණ දැනුමක් අවශ්‍ය නැහැ.',
+        inputLabel: 'පරීක්ෂා කිරීමට පණිවිඩය හෝ ලින්ක් එක',
+        placeholder: 'ඔබගේ WhatsApp පණිවිඩය, SMS එක, හෝ වෙබ් ලින්ක් එක මෙහි අලවන්න...',
+        paste: 'අලවන්න',
+        clear: 'මකන්න',
+        privacyTitle: 'පෞද්ගලිකයි සහ ආරක්ෂිතයි',
+        privacyText: 'ඔබේ පණිවිඩය පරීක්ෂා කරන්නේ මෙම උපාංගයේමයි. එය කිසිවිටක සුරකින්නේ හෝ යවන්නේ නැහැ.',
+        checkNow: 'දැන් ආරක්ෂාව පරීක්ෂා කරන්න',
+        checking: 'පොදු වංචා ලක්ෂණ පරීක්ෂා කරමින්...',
+        samplesTitle: 'උදාහරණ පණිවිඩයක් උත්සාහ කරන්න',
+        samplesSub: 'ඔබට ඉහළින් ඔබේම පණිවිඩයක් ටයිප් කර හෝ paste කර පරීක්ෂා කරන්නත් පුළුවන්. මේ උදාහරණ පුහුණුවට විතරයි.',
+        sampleBankName: 'ව්‍යාජ බැංකු OTP වංචාව',
+        sampleBankDesc: 'බැංකුවක් ලෙස පෙනී සිටිමින් රහස් කේතයක් ඉල්ලයි.',
+        sampleDeliveryName: 'ව්‍යාජ බෙදාහැරීමේ ගාස්තු පණිවිඩය',
+        sampleDeliveryDesc: 'අමුතු ලින්ක් එකක් හරහා කුඩා ගාස්තුවක් ගෙවන්න කියයි.',
+        samplePrizeName: 'ව්‍යාජ ත්‍යාගයක් හෝ ලොතරැයියක්',
+        samplePrizeDesc: 'මුදල් පොරොන්දු වෙමින් පුද්ගලික තොරතුරු ඉල්ලයි.',
+        sampleSafeName: 'ආරක්ෂිත, සාමාන්‍ය පණිවිඩය',
+        sampleSafeDesc: 'අමුතු ලින්ක් හෝ තෙරපීමක් නැති සාමාන්‍ය දැනුම්දීමක්.',
+        whyTitle: 'අපි මෙය සලකුණු කළ හේතුව',
+        nextTitle: 'ඔබ දැන් කළ යුතු දේ',
+        shareBtn: 'පවුලේ අය සමඟ බෙදාගන්න',
+        checkAnother: 'වෙනත් පණිවිඩයක් පරීක්ෂා කරන්න',
+        tipsTitle: 'සරල ආරක්ෂිත උපදෙස්',
+        tipsIntro: 'සරල රන්වන් නීති කිහිපයක් බොහෝ වංචාවලින් ඔබව ආරක්ෂා කළ හැක. සැකයක් තිබුණොත්, ටිකක් නැවතිලා පරීක්ෂා කරන්න.',
+        rule1Title: 'බැංකු OTP ඉල්ලන්නේ නැහැ',
+        rule1Text: 'සැබෑ බැංකුවක්, දුරකථන සමාගමක්, හෝ රාජ්‍ය ආයතනයක් පණිවිඩයකින් හෝ ඇමතුමකින් ඔබේ OTP, PIN, හෝ මුරපදය ඉල්ලන්නේ නැහැ.',
+        rule2Title: 'පණිවිඩයක් ඔබව හදිස්ස කළොත් නැවතෙන්න',
+        rule2Text: 'වංචාකරුවන් ඔබව භය කරන්න උත්සාහ කරයි. "හදිසි", "දැන්ම" වගේ වචන තිබුණොත්, හුස්මක් අරගෙන පරීක්ෂා කරන්න.',
+        rule3Title: 'නිල අංකවලින් තහවුරු කරන්න',
+        rule3Text: 'ඔබට සැකයක් තිබුණොත්, පණිවිඩයේ ඇති අංකය නොව, බැංකුවේ හෝ සමාගමේ නිල කාඩ්පතේ, වෙබ් අඩවියේ, හෝ බිල්පතේ ඇති අංකයෙන් අමතන්න.',
+        contactsTitle: 'ශ්‍රී ලංකා උදව් සහ නිල සම්බන්ධතා',
+        contact1Name: 'ශ්‍රී ලංකා CERT',
+        contact1Detail: 'අන්තර්ජාල වංචා වාර්තා කිරීමට සහ උපදෙස් ලබා ගැනීමට: <a href="https://www.cert.gov.lk" target="_blank" rel="noopener noreferrer">cert.gov.lk</a> &middot; අමතන්න <a href="tel:+94112691069">+94 11 269 1069</a>',
+        contact2Name: 'රජයේ තොරතුරු මධ්‍යස්ථානය',
+        contact2Detail: 'පොදු රජයේ තොරතුරු සහ උදව් සඳහා <a href="tel:1919">1919</a> අමතන්න.',
+        contact3Name: 'ඔබේ බැංකුවේ නිල උදව් අංකය',
+        contact3Detail: 'පණිවිඩයක ඔබේ බැංකුව ගැන සඳහන් නම්, එහි ලින්ක් භාවිතා නොකරන්න. ඔබේ කාඩ්පත පිටුපස හෝ බැංකුවේ නිල වෙබ් අඩවියේ ඇති අංකයෙන් අමතන්න.',
+        contact4Name: 'සැකයක් තිබුණොත් විශ්වාසවන්ත කෙනෙකුගෙන් අහන්න',
+        contact4Detail: 'පිළිතුරු දීමට හෝ ක්ලික් කිරීමට පෙර පණිවිඩය පවුලේ කෙනෙකුට හෝ මිතුරෙකුට පෙන්වන්න. දෙවන අදහසක් ඔබව ආරක්ෂා කළ හැක.',
+        contactNote: '<strong>වැදගත්:</strong> SafeMsg උපකාරී මාර්ගෝපදේශ ලබා දෙනවා, නමුත් පණිවිඩයක් සැබෑද කියා 100% සහතික කළ නොහැක. මුදල් හෝ පුද්ගලික තොරතුරු සම්බන්ධ වූ විට, සැමවිටම නිල සම්බන්ධතා හරහා තහවුරු කරන්න.',
+        footerPrivacy: '🔒 SafeMsg පණිවිඩ පරීක්ෂා කරන්නේ ඔබේ උපාංගයේ පමණයි. ඔබ අලවන දේ සුරකින්නේ හෝ බෙදාගන්නේ නැහැ.',
+        footerDemo: 'ශ්‍රී ලංකාව සඳහා උපකාරී ආරක්ෂිත මූලාකෘතියක් &middot; නිල උපදෙස් වෙනුවට නොවේ.',
+        shareTitle: 'පවුලේ අය සමඟ බෙදාගන්න',
+        shareDesc: 'උදව් ඉල්ලීමට මෙම පණිවිඩය විශ්වාසවන්ත පවුලේ සාමාජිකයෙකුට හෝ මිතුරෙකුට යවන්න පුළුවන්.',
+        copyMsg: 'පණිවිඩය පිටපත් කරන්න',
+        copied: 'පිටපත් වුණා! දැන් WhatsApp වල අලවන්න පුළුවන්.',
+        copyFail: 'ස්වයංක්‍රීයව පිටපත් කළ නොහැකි වුණා. කරුණාකර පණිවිඩය තෝරාගෙන පිටපත් කරන්න.',
+        openWa: 'WhatsApp වලින් විවෘත කරන්න',
+        emptyMsg: 'කරුණාකර පළමුව පණිවිඩයක් හෝ ලින්ක් එකක් අලවා "දැන් ආරක්ෂාව පරීක්ෂා කරන්න" තට්ටු කරන්න.',
+        tooShort: 'පරීක්ෂා කිරීමට මෙය ටිකක් කෙටියි. කරුණාකර සම්පූර්ණ පණිවිඩය හෝ ලින්ක් එක අලවන්න.',
+        pasted: 'පණිවිඩය අලවා ඇත. දැන් පරීක්ෂා කළ හැක.',
+        pasteFail: 'Clipboard එක කියවිය නොහැකි වුණා. කරුණාකර කොටුව තුළ තට්ටු කර අල්ලාගෙන අලවන්න.',
+        cleared: 'මකා දැමුවා.',
+        highLabel: 'අවදානම ඉහළයි',
+        highTitle: 'අවදානම ඉහළයි \u2014 මෙය වංචාවක් විය හැක',
+        highSummary: 'මෙම පණිවිඩයේ පොදු වංචා ලක්ෂණ කිහිපයක් තියෙනවා. ලින්ක් ක්ලික් නොකරන්න, පිළිතුරු නොදෙන්න, පුද්ගලික තොරතුරු බෙදා නොගන්න.',
+        cautionLabel: 'ප්‍රවේශම් වන්න',
+        cautionTitle: 'ප්‍රවේශම් වන්න \u2014 අවදානම් ලක්ෂණ හමු වුණා',
+        cautionSummary: 'මෙම පණිවිඩයේ අවදානම් ලක්ෂණ කිහිපයක් තියෙනවා. මෙය ආරක්ෂිත නොවිය හැක. කිසිවක් කිරීමට පෙර තහවුරු කරන්න.',
+        safeLabel: 'ආරක්ෂිත ලෙස පෙනේ',
+        safeTitle: 'ආරක්ෂිත ලෙස පෙනේ \u2014 පොදු වංචා ලක්ෂණ හමු නොවුණා',
+        safeSummary: 'මෙම පණිවිඩයේ පොදු වංචා ලක්ෂණ අපට හමු නොවුණා. කෙසේ වෙතත්, පසුව මුදල් හෝ පුද්ගලික තොරතුරු ඉල්ලුවොත් ප්‍රවේශම් වන්න.',
+        r_urgency: 'ඔබ නොසිතා ක්‍රියා කරන්න හදිසි හෝ භය දෙන වචන භාවිතා කර තිබෙනවා.',
+        r_otp: 'රහස් කේතයක්, මුරපදයක්, PIN එකක්, හෝ බැංකු තොරතුරු ඉල්ලනවා. සැබෑ සේවාවන් පණිවිඩවලින් මෙය ඉල්ලන්නේ නැහැ.',
+        r_prize: 'මුදල් හෝ ත්‍යාගයක් පොරොන්දු වෙන්නේ හෝ ගාස්තුවක් ගෙවන්න කියනවා. මෙය පොදු වංචා උපක්‍රමයකි.',
+        r_link_suspicious: 'නිල වෙබ් අඩවියක් ලෙස නොපෙනෙන අමුතු ලින්ක් එකක් තියෙනවා.',
+        r_link_short: 'සැබෑ ගමනාන්තය සඟවන කෙටි ලින්ක් එකක් භාවිතා කර තිබෙනවා. එය අවදානම් විය හැක.',
+        r_link_ip: 'සැබෑ වෙබ් නාමයක් වෙනුවට අංක සහිත ලින්ක් එකක් තියෙනවා. එය අවදානම් ලක්ෂණයකි.',
+        r_link_lookalike: 'මෙම ලින්ක් එක විශ්වාසවන්ත බැංකුවක් හෝ සේවාවක් ලෙස පෙනෙන්න හැදුවත්, වෙබ් ලිපිනය සැබෑ එක නොවේ.',
+        r_personal: 'ඔබේ හැඳුනුම්පත් අංකය හෝ බැංකු තොරතුරු වැනි පුද්ගලික තොරතුරු ඉල්ලනවා.',
+        r_family: 'පවුලේ කෙනෙක් අපහසුතාවයක සිටින බව කියා මුදල් ඉල්ලනවා. වංචාකරුවන් බොහෝ විට අම්මා, තාත්තා, පුතා හෝ දුව ලෙස පෙනී සිටිනවා.',
+        r_toll: 'ඔබට ගෙවිය යුතු ගාස්තුවක් ඇති බව කියා ඉක්මනින් ගෙවන්න කියනවා. වංචාකරුවන් සැබෑ සේවා ලෙස පෙනී සිටිනවා.',
+        r_job: 'පහසු මුදලක් ගෙවන දුරස්ථ රැකියාවක් ලෙස පෙන්වා පිළිතුරු එවන්න කියනවා. මෙයින් පුද්ගලික තොරතුරු හෝ මුදල් ලබාගන්නවා.',
+        r_account: 'ඔබේ ගිණුමේ අසාමාන්‍ය ක්‍රියාකාරිත්වයක් ඇති බව කියා හදිසියේ තහවුරු කරන්න කියනවා. වංචාකරුවන් සැබෑ සමාගම් ලෙස පෙනී සිටිනවා.',
+        r_tax: 'නොගෙවූ බදු සඳහා අත්අඩංගුවට ගැනීමක් හෝ නීතිමය පියවරක් ගන්නා බව තර්ජනය කර වහාම ගෙවන්න කියනවා. රජයේ ආයතන මෙසේ පණිවිඩවලින් තර්ජනය කරන්නේ නැහැ.',
+        r_romance: 'අහඹු ලෙස ඔබව සම්බන්ධ කරගත් අයෙක් පුද්ගලික ප්‍රශ්න අහනවා. වංචාකරුවන් පළමුව විශ්වාසය ගොඩනගා පසුව මුදල් ඉල්ලනවා.',
+        r_generic_link: 'මෙහි වෙබ් ලින්ක් එකක් තියෙනවා. අනපේක්ෂිත පණිවිඩවල ලින්ක් අවදානම් විය හැක.',
+        r_no_signs: 'හදිසි තෙරපීමක්, රහස් කේත ඉල්ලීමක්, හෝ සැක සහිත ලින්ක් එකක් හමු නොවුණා.',
+        r_no_link_pressure: 'අමුතු ලින්ක් එකක් ක්ලික් කරන්න හෝ පුද්ගලික තොරතුරු දෙන්න කියා මෙම පණිවිඩය බල නොකරයි.',
+        r_normal_tone: 'මෙහි වචන සාමාන්‍ය දැනුම්දීමක් ලෙස පෙනෙනවා, භය දැමීමක් නොවේ.',
+        s1_high: '<strong>ලින්ක් කිසිවක් ක්ලික් නොකරන්න</strong> සහ මෙම පණිවිඩයට පිළිතුරු නොදෙන්න.',
+        s2_high: '<strong>ඔබේ OTP, PIN, මුරපදය, හැඳුනුම්පත් අංකය, හෝ බැංකු තොරතුරු</strong> කිසිවෙකුටත් නොදෙන්න.',
+        s3_high: '<strong>බැංකුවෙන් හෝ සමාගමෙන් සෘජුවම</strong> ඔවුන්ගේ නිල දුරකථන අංකය හෝ වෙබ් අඩවිය භාවිතා කර තහවුරු කරන්න. සැකයක් නම් විශ්වාසවන්ත පවුලේ කෙනෙකුගෙන් අහන්න.',
+        s1_caution: '<strong>තවම ලින්ක් එක ක්ලික් නොකරන්න.</strong> පළමුව තහවුරු කරන්න.',
+        s2_caution: '<strong>රහස් කේත හෝ පුද්ගලික තොරතුරු</strong> කිසිවෙකුටත් නොදෙන්න, පණිවිඩය සැබෑ ලෙස පෙනුනත්.',
+        s3_caution: '<strong>සැබෑද කියා තහවුරු කරන්න</strong> සමාගමේ නිල වෙබ් අඩවියෙන්, බිල්පතෙන්, හෝ කාඩ්පතෙන් ලබාගත් අංකයකින් අමතා.',
+        s1_safe: '<strong>කෙසේ වෙතත් ප්‍රවේශම් වන්න.</strong> පසුව ලින්ක් එකක් ක්ලික් කරන්න කියා ඉල්ලුවොත්, නැවත පරීක්ෂා කරන්න.',
+        s2_safe: '<strong>පුද්ගලික තොරතුරු ආරක්ෂා කරන්න.</strong> OTP, PIN, හෝ මුරපද පණිවිඩවලින් කිසිවෙකුටත් නොදෙන්න.',
+        s3_safe: '<strong>මුදල් සම්බන්ධ නම්,</strong> නිල යෙදුම හෝ නිල දුරකථන අංකය හරහා තහවුරු කරන්න.',
+        shareHigh: 'ආයුබෝවන්, මට ලැබුණු පණිවිඩයක් වංචාවක් විය හැකියි (අවදානම ඉහළයි).\n\nඅවදානම් ලක්ෂණ:\n{reasons}\n\nමම ලින්ක් ක්ලික් නොකරන්නෙමි, කේතත් නොදෙන්නෙමි. කරුණාකරලා මෙය සැබෑද කියා බලන්න උදව් කරන්න පුළුවන්ද?',
+        shareCaution: 'ආයුබෝවන්, මට ලැබුණු පණිවිඩයක් සැක සහිතයි (ප්‍රවේශම් වන්න).\n\nඅවදානම් ලක්ෂණ:\n{reasons}\n\nමම තවම කිසිවක් ක්ලික් නොකරමි. මෙය සැබෑද කියා බලන්න උදව් කරන්න පුළුවන්ද?',
+        shareSafe: 'ආයුබෝවන්, මම SafeMsg වලින් පණිවිඩයක් පරීක්ෂා කළා. එය ආරක්ෂිත ලෙස පෙනේ (පොදු වංචා ලක්ෂණ හමු නොවුණා).\n\nකෙසේ වෙතත්, කිසිවක් කිරීමට පෙර ඔබට දැනුම් දෙන්න ඕනෙ වුණා. අවශ්‍ය නම් අපිට එකට තහවුරු කරන්න පුළුවන්.',
+        shareReasonPrefix: '- '
+      }
+    };
+
+    // -------------------- SAMPLES --------------------
+    var SAMPLES = {
+      bank: "URGENT: Your Commercial Bank account will be suspended in 2 hours. Verify your OTP now at http://combank-verify-lk.com to avoid blocking.",
+      delivery: "SL Post: Your package delivery failed due to incomplete address. Pay Rs. 150 redelivery fee here: bit.ly/slpost-track99",
+      prize: "Congratulations! You won Rs. 500,000 in Dialog Lucky Draw. Send your NIC number and bank details on WhatsApp to claim today.",
+      safe: "Your SLT-Mobitel bill of Rs. 2,450.00 for account 0112XXXXXX is ready. View via the official MySLT app."
+    };
+
+    // -------------------- STATE --------------------
+    var currentLang = 'en';
+    var lastResult = null;
+
+    // -------------------- HELPERS --------------------
+    function t(key) { return (STRINGS[currentLang] && STRINGS[currentLang][key]) || STRINGS.en[key] || key; }
+    function $(id) { return document.getElementById(id); }
+    function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function showInlineMsg(text, type) {
+      var el = $('inlineMsg');
+      el.className = 'inline-msg show ' + (type || 'warn');
+      var icon = type === 'info'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3l9-16z"/><path d="M12 9v3" stroke-linecap="round"/><circle cx="12" cy="15.5" r="0.8" fill="currentColor" stroke="none"/></svg>';
+      el.innerHTML = icon + '<span>' + escHtml(text) + '</span>';
+    }
+    function hideInlineMsg() { $('inlineMsg').className = 'inline-msg'; $('inlineMsg').innerHTML = ''; }
+
+    function setLoading(on) {
+      $('loadingBar').classList.toggle('show', !!on);
+      $('checkBtn').disabled = !!on;
+    }
+    // -------------------- DETECTION LOGIC --------------------
+    function extractUrls(text) {
+      var cleaned = String(text || '')
+        .replace(/\[\s*\.\s*\]|\(\s*\.\s*\)|\{\s*\.\s*\}|\[\s*dot\s*\]\s*|\s+dot\s+/gi, '.')
+        .replace(/hxxps?:\/\//gi, 'http://');
+      var matches = cleaned.match(/(?:(?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9-]+\.)+(?:com|net|org|lk|xyz|top|info|click|link|buzz|tk|ml|ga|cf|gq|loan|work|support|online|site|live|club|icu|shop|store|app|dev|io|me|co|biz|cc|ly|in|at)(?:\/[^\s<>"']*)?)/gi);
+      return matches || [];
+    }
+
+    function getDomain(url) {
+      try {
+        var u = url.trim();
+        if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+        return new URL(u).hostname.toLowerCase();
+      } catch (e) {
+        var m = url.toLowerCase().match(/^(?:https?:\/\/)?([^\/\s?#]+)/);
+        return m ? m[1] : url.toLowerCase();
+      }
+    }
+
+    function analyzeMessage(raw) {
+      var text = (raw || '').trim();
+      var lower = text.toLowerCase();
+      var urls = extractUrls(text);
+      var score = 0;
+      var flags = {};
+
+      // Urgency / fear
+      var urgencyPatterns = [
+        /urgent/, /immediately|immediate/, /act now|act immediately|action required/, /right now/,
+        /within\s+\d+\s*(hour|hr|minute|min|day)/, /24\s*hour/, /48\s*hour/,
+        /suspend(ed)?|suspension/, /block(ed)?|blocking/, /lock(ed)?/, /deactivat(ed|e|ion)/,
+        /terminat(ed|e|ion)/, /last warning|final warning|final notice/, /expire(d|s)?|expir(y|ation)/,
+        /today only|limited time|hurry/, /avoid (blocking|suspension|deactivation)/, /will be (suspended|blocked|closed|deactivated)/,
+        /failure to pay|may result in|additional fees?/, /unusual sign-in|unusual activity|suspicious sign-in/, /temporarily (limited|locked|restricted)|account limited/, /restore access|verify now/, /arrest warrant|warrant|legal action|jail/
+      ];
+      var urgencyHits = 0;
+      urgencyPatterns.forEach(function(p){ if (p.test(lower)) urgencyHits++; });
+      if (urgencyHits > 0) { score += Math.min(3, 1 + Math.floor((urgencyHits - 1) / 2)); flags.urgency = true; }
+
+      // Sensitive info / credentials
+      var sensitivePatterns = [
+        /\botp\b/, /one[-\s]?time\s?(password|code|pin)/, /\bpin\b/, /password/, /passcode/,
+        /\bnic\b/, /national id|identity card/, /\bcvv\b/, /bank details|banking details/,
+        /account (number|no\.?|details)/, /card (number|no\.?|details)/, /credit card|debit card/,
+        /security code|verification code/, /login details|user ?name/, /send (your|us|me) (details|otp|pin|password|code)/
+      ];
+      var sensitiveHits = 0;
+      sensitivePatterns.forEach(function(p){ if (p.test(lower)) sensitiveHits++; });
+      if (sensitiveHits > 0) { score += Math.min(4, 2 + sensitiveHits); flags.otp = true; }
+
+      // Prize / money / fee lures
+      var prizePatterns = [
+        /congrat(s|ulations)?/, /you (won|have won|are a winner)/, /\bwon\b/, /winner/, /lottery/,
+        /lucky draw|lucky winner/, /prize/, /reward/, /claim (your|now|today)/, /free (gift|money|data|offer)/,
+        /delivery fee|redelivery|re-?delivery/, /customs (fee|charge|payment)/, /pay\s+(rs\.?|lkr|usd|\$|රු)/,
+        /refund/, /compensation/, /selected (for|as)/, /gift/, /cash (prize|reward)/
+      ];
+      var prizeHits = 0;
+      prizePatterns.forEach(function(p){ if (p.test(lower)) prizeHits++; });
+      if (prizeHits > 0) { score += Math.min(3, 1 + Math.floor(prizeHits / 2)); flags.prize = true; }
+
+      // Delivery / parcel fee lures (common local scam)
+      var deliveryWords = /parcel|package|delivery|post|shipping|courier|customs/;
+      var feeWords = /\bfee\b|\bcharge\b|\bpayment\b|\bpay\b|\bpayable\b|\bcod\b|rs\.?|lkr|රු/;
+      if (deliveryWords.test(lower) && feeWords.test(lower)) {
+        score += 2;
+        flags.prize = true;
+        flags.deliveryFee = true;
+      }
+
+      // Personal info request
+      var personalPatterns = [
+        /send (your )?(nic|id|national id|bank|account|card|details)/,
+        /share (your )?(nic|id|otp|pin|password|details)/,
+        /provide (your )?(nic|id|otp|pin|password|details)/,
+        /confirm (your )?(nic|id|account|details)/
+      ];
+      var personalHits = 0;
+      personalPatterns.forEach(function(p){ if (p.test(lower)) personalHits++; });
+      if (personalHits > 0) { score += 2; flags.personal = true; }
+
+      // Family emergency / "Hi Mum/Dad" impersonation scams
+      var familyWords = /\b(mum|mom|mummy|mama|dad|daddy|mother|father|son|daughter|brother|sister|grandma|grandpa|grandmother|grandfather)\b/;
+      var emergencyWords = /\b(emergency|trouble|accident|hospital|arrested|in danger|locked out|stranded|lost (my|our) phone|phone (was )?(lost|stolen)|stolen phone|new (phone )?number|changed (my )?(number|phone)|different number|can'?t call|don'?t call me|text me only|keep (it )?secret|don'?t tell (anyone|dad|mum|mom))\b/;
+      var moneyWords = /(?:\$\s?\d|\brs\.?\s?\d|\blkr\s?\d|\bneed\s+(?:money|funds|cash|\$|rs|lkr)|\bsend\s+(?:me\s+)?(?:money|funds|cash|\$|rs|lkr)|\btransfer\s+(?:money|funds)|\bpay\s+(?:my\s+)?bills?\b|\bhelp\s+with\s+(?:money|bills?))/i;
+      if (familyWords.test(lower) && emergencyWords.test(lower) && moneyWords.test(lower)) {
+        score += 4;
+        flags.familyEmergency = true;
+      }
+
+      // Toll / road-charge payment scams
+      var tollWords = /\b(toll|sunpass|e-?zpass|fasttag|road charge|parking fine)\b/;
+      var tollPayWords = /\b(outstanding|balance|due|unpaid|invoice|fees?|owe)\b|\$\s?\d|\brs\.?\s?\d/;
+      var tollPushWords = /\b(pay now|failure to pay|additional fees?|by \d{2}\/\d{2}\/\d{4})\b/;
+      if (tollWords.test(lower) && tollPayWords.test(lower) && tollPushWords.test(lower)) {
+        score += 3;
+        flags.toll = true;
+      }
+
+      // Job / remote-work too-good-to-be-true scams
+      var jobWords = /\b(recruit|recruiting|recruiter|position|job|remote|work from home|employment|hiring|product review|vacancy)\b/;
+      var jobPayWords = /\b(paying|salary|wage|per day|per hour|flexible hours|no experience|reply yes|interested)\b|\$\s?\d|\brs\.?\s?\d|\blkr\s?\d/;
+      var jobLureWords = /\b(no experience needed|no experience required|flexible hours|easy money|reply yes|interested\?|whatsapp|telegram)\b/;
+      if (jobWords.test(lower) && jobPayWords.test(lower) && jobLureWords.test(lower)) {
+        score += 3;
+        flags.jobScam = true;
+      }
+
+      // Tax / government threat scams
+      var taxWords = /\b(irs|internal revenue|tax|taxes|tax department|revenue department)\b/;
+      var taxThreatWords = /\b(arrest warrant|warrant|legal action|jail|failure to pay|unpaid|owe|final notice)\b/;
+      var taxPayWords = /\b(pay|payment|portal|call immediately|settle)\b|\$\s?\d|\brs\.?\s?\d/;
+      if (taxWords.test(lower) && taxThreatWords.test(lower) && taxPayWords.test(lower)) {
+        score += 3;
+        flags.taxScam = true;
+      }
+
+      // Account security impersonation
+      var accountAlertWords = /\b(unusual sign-in|unusual activity|suspicious sign-in|temporarily limited|account limited|restore access|verify now)\b/;
+      if (accountAlertWords.test(lower) && /\b(account|login|sign-in)\b/.test(lower)) {
+        score += 2;
+        flags.accountAlert = true;
+      }
+
+      // Romance / unsolicited personal-question scams
+      var romanceOpeners = /\b(out of nowhere|saw your profile|reached out|reach out|hope you are well|hi stranger|hello stranger)\b/;
+      var romanceQuestions = /\b(are you single|married|boyfriend|girlfriend|partner|single)\b/;
+      if (romanceOpeners.test(lower) && romanceQuestions.test(lower)) {
+        score += 3;
+        flags.romanceScam = true;
+      }
+
+      // URL analysis
+      var hasSuspiciousUrl = false;
+      var hasShortener = false;
+      var hasIpUrl = false;
+      var hasLookalike = false;
+      var hasBadTld = false;
+      var hasGenericLink = urls.length > 0;
+
+      var shorteners = ['bit.ly','tinyurl.com','tinyurl','t.co','goo.gl','is.gd','cutt.ly','rb.gy','ow.ly','buff.ly','rebrand.ly','shorturl','t.ly','tiny.cc','lnkd.in'];
+      var badTlds = ['.xyz','.top','.info','.click','.link','.buzz','.tk','.ml','.ga','.cf','.gq','.loan','.work','.support','.online','.site','.live','.club','.icu','.monster','.rest','.fit'];
+      var brandWords = ['combank','commercialbank','commercial-bank','boc','bankofceylon','peoplesbank','peoples-bank','sampath','hnb','nsb','nationstrust','seylan','dfcc','ndb','dialog','mobitel','hutch','airtel','slt','sltmobitel','slpost','ceylonpost','gov.lk','inlandrevenue','ird','sunpass','e-zpass','amazon','irs','talentbridge','recruiting'];
+      var officialDomains = [
+        'combank.lk','www.combank.lk','commercialbank.lk','boc.lk','www.boc.lk','peoplesbank.lk','www.peoplesbank.lk',
+        'sampath.lk','www.sampath.lk','hnb.net','www.hnb.net','nsb.lk','www.nsb.lk','dialog.lk','www.dialog.lk',
+        'mobitel.lk','www.mobitel.lk','slt.lk','www.slt.lk','sltmobitel.lk','www.sltmobitel.lk',
+        'slpost.gov.lk','www.slpost.gov.lk','cert.gov.lk','www.cert.gov.lk',
+        'sunpass.com','www.sunpass.com','amazon.com','www.amazon.com','irs.gov','www.irs.gov'
+      ];
+      var suspiciousLinkWords = ['verify','secure','login','signin','update','confirm','claim','alert','support','unlock','reset','account','banking','otp','wallet','refund','free','gift','bonus','win','pay','payment','portal','tax','toll','balance','invoice'];
+
+      urls.forEach(function(rawUrl) {
+        var url = rawUrl.trim().replace(/[),.!?;]+$/, '');
+        var lowerUrl = url.toLowerCase();
+        var domain = getDomain(url);
+        var domainClean = domain.replace(/^www\./, '');
+
+        // shortener
+        for (var i = 0; i < shorteners.length; i++) {
+          if (domainClean === shorteners[i] || domainClean.indexOf(shorteners[i]) !== -1 || lowerUrl.indexOf(shorteners[i] + '/') !== -1) {
+            hasShortener = true; hasSuspiciousUrl = true; score += 2; break;
+          }
+        }
+
+        // IP address
+        if (/^(?:https?:\/\/)?\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?(?:\/|$)/.test(lowerUrl)) {
+          hasIpUrl = true; hasSuspiciousUrl = true; score += 3;
+        }
+
+        // bad TLD
+        for (var j = 0; j < badTlds.length; j++) {
+          if (domainClean.endsWith(badTlds[j])) { hasBadTld = true; hasSuspiciousUrl = true; score += 2; break; }
+        }
+
+        // lookalike / impersonation
+        var isOfficial = officialDomains.indexOf(domainClean) !== -1 || officialDomains.indexOf(domain) !== -1;
+        if (!isOfficial) {
+          var containsBrand = false;
+          for (var b = 0; b < brandWords.length; b++) {
+            if (domainClean.indexOf(brandWords[b]) !== -1 || lowerUrl.indexOf(brandWords[b]) !== -1) { containsBrand = true; break; }
+          }
+          var containsSuspiciousWord = false;
+          for (var s = 0; s < suspiciousLinkWords.length; s++) {
+            if (lowerUrl.indexOf(suspiciousLinkWords[s]) !== -1) { containsSuspiciousWord = true; break; }
+          }
+          var hyphenCount = (domainClean.match(/-/g) || []).length;
+          if (containsBrand && (containsSuspiciousWord || hyphenCount >= 1 || hasBadTld || !domainClean.endsWith('.lk'))) {
+            hasLookalike = true; hasSuspiciousUrl = true; score += 3;
+          } else if (containsBrand && !isOfficial) {
+            hasLookalike = true; hasSuspiciousUrl = true; score += 2;
+          }
+          if (hyphenCount >= 2) { hasSuspiciousUrl = true; score += 1; flags.manyHyphens = true; }
+        }
+
+        // http for sensitive-looking link
+        if (/^http:\/\//i.test(url) && /verify|login|secure|account|bank|otp|confirm|signin|update/.test(lowerUrl)) {
+          hasSuspiciousUrl = true; score += 1; flags.httpSensitive = true;
+        }
+
+        // @ in url or very long weird domain
+        if (/@/.test(url)) { hasSuspiciousUrl = true; score += 2; }
+      });
+
+      // Mild signal: generic link present in message that also has lures
+      if (hasGenericLink && (flags.urgency || flags.otp || flags.prize || flags.personal)) {
+        score += 1;
+      } else if (hasGenericLink && !hasSuspiciousUrl) {
+        score += 0; // neutral; will be handled in reasoning
+      }
+
+      // If message is asking to click and go somewhere with no context, slight bump
+      if (hasGenericLink && /click|tap|open|visit|go to|follow/.test(lower)) {
+        score += 1; flags.clickPrompt = true;
+      }
+
+      // Determine level
+      var level = 'safe';
+      if (score >= 6 || (flags.otp && (flags.urgency || hasSuspiciousUrl || hasGenericLink)) || (hasLookalike && (flags.otp || flags.urgency || flags.prize)) || (hasShortener && (flags.prize || flags.urgency || flags.otp || flags.deliveryFee)) || flags.familyEmergency || flags.toll || flags.jobScam || flags.taxScam || flags.romanceScam || flags.accountAlert) {
+        level = 'high';
+      } else if (score >= 3 || hasSuspiciousUrl || (flags.urgency && flags.prize) || (flags.prize && flags.personal)) {
+        level = 'caution';
+      } else {
+        level = 'safe';
+      }
+
+      // Downgrade to caution if only a generic link with no other signals and it's not obviously safe
+      if (level === 'safe' && hasGenericLink && !flags.urgency && !flags.otp && !flags.prize && !flags.personal) {
+        // keep safe but mention link
+      }
+
+      // Build reasons (prioritized)
+      var reasons = [];
+      if (flags.otp) reasons.push({ icon: 'lock', tone: level === 'safe' ? 'green' : 'red', textKey: 'r_otp' });
+      if (flags.familyEmergency) reasons.push({ icon: 'msg', tone: 'red', textKey: 'r_family' });
+      if (flags.toll) reasons.push({ icon: 'warn', tone: 'red', textKey: 'r_toll' });
+      if (flags.jobScam) reasons.push({ icon: 'gift', tone: 'red', textKey: 'r_job' });
+      if (flags.accountAlert) reasons.push({ icon: 'lock', tone: 'red', textKey: 'r_account' });
+      if (flags.taxScam) reasons.push({ icon: 'warn', tone: 'red', textKey: 'r_tax' });
+      if (flags.romanceScam) reasons.push({ icon: 'msg', tone: 'red', textKey: 'r_romance' });
+      if (flags.urgency) reasons.push({ icon: 'clock', tone: level === 'safe' ? 'green' : 'red', textKey: 'r_urgency' });
+      if (flags.prize) reasons.push({ icon: 'gift', tone: level === 'safe' ? 'green' : 'amber', textKey: 'r_prize' });
+      if (hasLookalike) reasons.push({ icon: 'link', tone: 'red', textKey: 'r_link_lookalike' });
+      else if (hasIpUrl) reasons.push({ icon: 'link', tone: 'red', textKey: 'r_link_ip' });
+      else if (hasShortener) reasons.push({ icon: 'link', tone: 'amber', textKey: 'r_link_short' });
+      else if (hasSuspiciousUrl) reasons.push({ icon: 'link', tone: 'amber', textKey: 'r_link_suspicious' });
+      else if (hasGenericLink && level !== 'safe') reasons.push({ icon: 'link', tone: 'amber', textKey: 'r_generic_link' });
+      if (flags.personal && !flags.otp) reasons.push({ icon: 'id', tone: 'red', textKey: 'r_personal' });
+
+      // Safe reasons
+      if (level === 'safe') {
+        reasons = [];
+        reasons.push({ icon: 'check', tone: 'green', textKey: 'r_no_signs' });
+        reasons.push({ icon: 'calm', tone: 'green', textKey: 'r_no_link_pressure' });
+        reasons.push({ icon: 'msg', tone: 'green', textKey: 'r_normal_tone' });
+      }
+
+      // Deduplicate by textKey and limit to 3
+      var seen = {};
+      var deduped = [];
+      for (var k = 0; k < reasons.length; k++) {
+        if (!seen[reasons[k].textKey]) { seen[reasons[k].textKey] = true; deduped.push(reasons[k]); }
+      }
+      reasons = deduped.slice(0, 3);
+
+      // Steps
+      var steps = [];
+      if (level === 'high') {
+        steps = [
+          { textKey: 's1_high' },
+          { textKey: 's2_high' },
+          { textKey: 's3_high' }
+        ];
+      } else if (level === 'caution') {
+        steps = [
+          { textKey: 's1_caution' },
+          { textKey: 's2_caution' },
+          { textKey: 's3_caution' }
+        ];
+      } else {
+        steps = [
+          { textKey: 's1_safe' },
+          { textKey: 's2_safe' },
+          { textKey: 's3_safe' }
+        ];
+      }
+
+      return { level: level, score: score, reasons: reasons, steps: steps, urls: urls, flags: flags };
+    }
+    // -------------------- ICONS --------------------
+    function iconSvg(name) {
+      var icons = {
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>',
+        gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12v8a1 1 0 01-1 1H5a1 1 0 01-1-1v-8"/><path d="M2 8h20v4H2z"/><path d="M12 21V8"/><path d="M12 8c-1.7 0-4-1.3-4-3s1.3-2 2.5-2C12.2 3 12 8 12 8z"/><path d="M12 8c1.7 0 4-1.3 4-3s-1.3-2-2.5-2C11.8 3 12 8 12 8z"/></svg>',
+        link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l3.54-3.54a5 5 0 00-7.07-7.07l-2.03 2.02" stroke-linecap="round"/><path d="M14 11a5 5 0 00-7.07 0l-3.54 3.54a5 5 0 107.07 7.07l2.02-2.02" stroke-linecap="round"/></svg>',
+        id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M6.5 16c0-1.7 1.2-2.8 2.5-2.8s2.5 1.1 2.5 2.8" stroke-linecap="round"/><path d="M14 10h4M14 14h3" stroke-linecap="round"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.8-5.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        calm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2 4 4 0 017 2c0 5.6-7 10-7 10z"/><path d="M9.5 11.5l1.8 1.8 3.4-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke-linecap="round"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3l9-16z"/><path d="M12 9v3" stroke-linecap="round"/><circle cx="12" cy="15.5" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round"/></svg>',
+        safe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.2-3 7.8-7 9-4-1.2-7-4.8-7-9V5.5L12 3z"/><path d="M9.2 12.2l1.9 1.9 3.8-4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
+      return icons[name] || icons.check;
+    }
+
+    // -------------------- RENDER RESULT --------------------
+    function renderResult(result) {
+      lastResult = result;
+      var banner = $('verdictBanner');
+      var icon = $('verdictIcon');
+      var label = $('verdictLabel');
+      var title = $('verdictTitle');
+      var summary = $('verdictSummary');
+
+      banner.className = 'verdict-banner ' + (result.level === 'high' ? 'high' : result.level === 'caution' ? 'caution' : 'safe');
+
+      if (result.level === 'high') {
+        icon.innerHTML = iconSvg('danger');
+        label.textContent = t('highLabel');
+        title.textContent = t('highTitle');
+        summary.textContent = t('highSummary');
+      } else if (result.level === 'caution') {
+        icon.innerHTML = iconSvg('warn');
+        label.textContent = t('cautionLabel');
+        title.textContent = t('cautionTitle');
+        summary.textContent = t('cautionSummary');
+      } else {
+        icon.innerHTML = iconSvg('safe');
+        label.textContent = t('safeLabel');
+        title.textContent = t('safeTitle');
+        summary.textContent = t('safeSummary');
+      }
+
+      // reasons
+      var reasonsHtml = '';
+      for (var i = 0; i < result.reasons.length; i++) {
+        var r = result.reasons[i];
+        reasonsHtml += '<div class="reason-item">' +
+          '<div class="reason-icon ' + escHtml(r.tone) + '">' + iconSvg(r.icon) + '</div>' +
+          '<div class="reason-text">' + escHtml(t(r.textKey)) + '</div>' +
+        '</div>';
+      }
+      $('reasonsList').innerHTML = reasonsHtml;
+
+      // steps
+      var stepsHtml = '';
+      for (var j = 0; j < result.steps.length; j++) {
+        stepsHtml += '<li class="step-item">' +
+          '<div class="step-num">' + (j + 1) + '</div>' +
+          '<div class="step-text">' + t(result.steps[j].textKey) + '</div>' +
+        '</li>';
+      }
+      $('stepsList').innerHTML = stepsHtml;
+
+      $('resultWrap').classList.add('show');
+      // scroll result into view gently
+      setTimeout(function() {
+        var wrap = $('resultWrap');
+        if (wrap && wrap.scrollIntoView) {
+          wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    }
+
+    // -------------------- MAIN CHECK FLOW --------------------
+    function runCheck() {
+      hideInlineMsg();
+      var raw = $('messageInput').value || '';
+      var trimmed = raw.trim();
+
+      if (!trimmed) {
+        $('resultWrap').classList.remove('show');
+        showInlineMsg(t('emptyMsg'), 'warn');
+        $('messageInput').focus();
+        return;
+      }
+      if (trimmed.length < 6) {
+        $('resultWrap').classList.remove('show');
+        showInlineMsg(t('tooShort'), 'warn');
+        $('messageInput').focus();
+        return;
+      }
+
+      // loading animation
+      $('resultWrap').classList.remove('show');
+      setLoading(true);
+
+      // small delay for a calm, reassuring feel
+      var delay = 900 + Math.min(500, trimmed.length * 2);
+      setTimeout(function() {
+        var result = analyzeMessage(trimmed);
+        setLoading(false);
+        renderResult(result);
+      }, delay);
+    }
+
+    function resetCheck() {
+      $('messageInput').value = '';
+      updateCharCount();
+      hideInlineMsg();
+      $('resultWrap').classList.remove('show');
+      lastResult = null;
+      setLoading(false);
+      switchTab('check');
+      setTimeout(function() {
+        $('messageInput').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 50);
+    }
+
+    // -------------------- SHARE --------------------
+    function buildShareText(result) {
+      if (!result) return '';
+      var reasonsText = [];
+      for (var i = 0; i < result.reasons.length; i++) {
+        reasonsText.push(t('shareReasonPrefix') + t(result.reasons[i].textKey));
+      }
+      var reasonBlock = reasonsText.join('\n');
+      var templateKey = result.level === 'high' ? 'shareHigh' : result.level === 'caution' ? 'shareCaution' : 'shareSafe';
+      return t(templateKey).replace('{reasons}', reasonBlock);
+    }
+
+    function openShareModal() {
+      if (!lastResult) return;
+      $('sharePreview').value = buildShareText(lastResult);
+      $('copyFeedback').textContent = '';
+      $('shareModal').classList.add('show');
+      $('shareModal').setAttribute('aria-hidden', 'false');
+      // focus close for accessibility
+      setTimeout(function(){ $('modalClose').focus(); }, 50);
+    }
+    function closeShareModal() {
+      $('shareModal').classList.remove('show');
+      $('shareModal').setAttribute('aria-hidden', 'true');
+      $('copyFeedback').textContent = '';
+      $('shareBtn').focus();
+    }
+
+    function copyShareText() {
+      var text = $('sharePreview').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          $('copyFeedback').textContent = t('copied');
+        }).catch(function() { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      var ta = $('sharePreview');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      try {
+        var ok = document.execCommand('copy');
+        $('copyFeedback').textContent = ok ? t('copied') : t('copyFail');
+      } catch (e) {
+        $('copyFeedback').textContent = t('copyFail');
+      }
+    }
+
+    function openWhatsApp() {
+      var text = $('sharePreview').value || '';
+      var url = 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(url, '_blank', 'noopener');
+    }
+    // -------------------- UI BEHAVIOR --------------------
+    function updateCharCount() {
+      var len = ($('messageInput').value || '').length;
+      $('charCount').textContent = len + ' / 5000';
+    }
+
+    function switchTab(tab) {
+      var checkActive = tab === 'check';
+      $('tab-check').setAttribute('aria-selected', checkActive ? 'true' : 'false');
+      $('tab-help').setAttribute('aria-selected', checkActive ? 'false' : 'true');
+      $('panel-check').classList.toggle('active', checkActive);
+      $('panel-help').classList.toggle('active', !checkActive);
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'si' ? 'si' : 'en';
+      document.documentElement.lang = currentLang === 'si' ? 'si' : 'en';
+      // toggle buttons
+      $('langEn').setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
+      $('langSi').setAttribute('aria-pressed', currentLang === 'si' ? 'true' : 'false');
+
+      // static text
+      $('desktopNote').innerHTML = escHtml(t('desktopNote'));
+      $('brandTag').textContent = t('brandTag');
+      $('helpBtnLabel').textContent = t('help');
+      $('tabCheckLabel').textContent = t('tabCheck');
+      $('tabHelpLabel').textContent = t('tabHelp');
+      $('eyebrowText').textContent = t('eyebrow');
+      $('heroTitle').textContent = t('heroTitle');
+      $('heroSub').textContent = t('heroSub');
+      $('inputLabel').textContent = t('inputLabel');
+      $('messageInput').placeholder = t('placeholder');
+      $('pasteBtnLabel').textContent = t('paste');
+      $('clearBtnLabel').textContent = t('clear');
+      $('privacyTitle').textContent = t('privacyTitle');
+      $('privacyText').textContent = t('privacyText');
+      $('checkBtnLabel').textContent = t('checkNow');
+      $('loadingText').textContent = t('checking');
+      $('samplesTitle').textContent = t('samplesTitle');
+      $('samplesSub').textContent = t('samplesSub');
+      $('sampleBankName').textContent = t('sampleBankName');
+      $('sampleBankDesc').textContent = t('sampleBankDesc');
+      $('sampleDeliveryName').textContent = t('sampleDeliveryName');
+      $('sampleDeliveryDesc').textContent = t('sampleDeliveryDesc');
+      $('samplePrizeName').textContent = t('samplePrizeName');
+      $('samplePrizeDesc').textContent = t('samplePrizeDesc');
+      $('sampleSafeName').textContent = t('sampleSafeName');
+      $('sampleSafeDesc').textContent = t('sampleSafeDesc');
+      $('whyTitle').textContent = t('whyTitle');
+      $('nextTitle').textContent = t('nextTitle');
+      $('shareBtnLabel').textContent = t('shareBtn');
+      $('checkAnotherLabel').textContent = t('checkAnother');
+      $('tipsTitle').textContent = t('tipsTitle');
+      $('tipsIntro').textContent = t('tipsIntro');
+      $('rule1Title').textContent = t('rule1Title');
+      $('rule1Text').textContent = t('rule1Text');
+      $('rule2Title').textContent = t('rule2Title');
+      $('rule2Text').textContent = t('rule2Text');
+      $('rule3Title').textContent = t('rule3Title');
+      $('rule3Text').textContent = t('rule3Text');
+      $('contactsTitle').textContent = t('contactsTitle');
+      $('contact1Name').textContent = t('contact1Name');
+      $('contact1Detail').innerHTML = t('contact1Detail');
+      $('contact2Name').textContent = t('contact2Name');
+      $('contact2Detail').innerHTML = t('contact2Detail');
+      $('contact3Name').textContent = t('contact3Name');
+      $('contact3Detail').textContent = t('contact3Detail');
+      $('contact4Name').textContent = t('contact4Name');
+      $('contact4Detail').textContent = t('contact4Detail');
+      $('contactNote').innerHTML = t('contactNote');
+      $('footerPrivacy').textContent = t('footerPrivacy');
+      $('footerDemo').innerHTML = t('footerDemo');
+      $('shareModalTitle').textContent = t('shareTitle');
+      $('shareModalDesc').textContent = t('shareDesc');
+      $('copyShareLabel').textContent = t('copyMsg');
+      $('waShareLabel').textContent = t('openWa');
+
+      // re-render result in selected language
+      if (lastResult) {
+        // update banner/summary/labels but keep same result structure
+        renderResult(lastResult);
+        // update share preview if modal open
+        if ($('shareModal').classList.contains('show')) {
+          $('sharePreview').value = buildShareText(lastResult);
+        }
+      }
+    }
+
+    async function handlePaste() {
+      hideInlineMsg();
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          var text = await navigator.clipboard.readText();
+          if (text) {
+            $('messageInput').value = text.slice(0, 5000);
+            updateCharCount();
+            showInlineMsg(t('pasted'), 'info');
+            $('messageInput').focus();
+            return;
+          }
+        } catch (e) { /* fall through */ }
+      }
+      // fallback: focus textarea for manual paste
+      $('messageInput').focus();
+      showInlineMsg(t('pasteFail'), 'warn');
+    }
+
+    function handleSample(key) {
+      var text = SAMPLES[key];
+      if (!text) return;
+      hideInlineMsg();
+      $('messageInput').value = text;
+      updateCharCount();
+      switchTab('check');
+      runCheck();
+    }
+
+    // -------------------- EVENTS --------------------
+    function bindEvents() {
+      $('tab-check').addEventListener('click', function(){ switchTab('check'); });
+      $('tab-help').addEventListener('click', function(){ switchTab('help'); });
+      $('helpBtn').addEventListener('click', function(){
+        switchTab('help');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      $('langEn').addEventListener('click', function(){ applyLanguage('en'); });
+      $('langSi').addEventListener('click', function(){ applyLanguage('si'); });
+
+      $('checkBtn').addEventListener('click', runCheck);
+      $('clearBtn').addEventListener('click', function(){
+        $('messageInput').value = '';
+        updateCharCount();
+        hideInlineMsg();
+        $('messageInput').focus();
+      });
+      $('pasteBtn').addEventListener('click', handlePaste);
+      $('messageInput').addEventListener('input', function(){ updateCharCount(); hideInlineMsg(); });
+
+      // Allow Ctrl+Enter to check
+      $('messageInput').addEventListener('keydown', function(e){
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCheck(); }
+      });
+
+      // samples
+      var chips = document.querySelectorAll('.sample-chip[data-sample]');
+      for (var i = 0; i < chips.length; i++) {
+        (function(chip){
+          chip.addEventListener('click', function(){
+            handleSample(chip.getAttribute('data-sample'));
+          });
+        })(chips[i]);
+      }
+
+      $('shareBtn').addEventListener('click', openShareModal);
+      $('checkAnotherBtn').addEventListener('click', resetCheck);
+      $('modalClose').addEventListener('click', closeShareModal);
+      $('copyShareBtn').addEventListener('click', copyShareText);
+      $('waShareBtn').addEventListener('click', openWhatsApp);
+
+      // modal backdrop click
+      $('shareModal').addEventListener('click', function(e){
+        if (e.target === $('shareModal')) closeShareModal();
+      });
+      // escape closes modal
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' && $('shareModal').classList.contains('show')) {
+          closeShareModal();
+        }
+      });
+    }
+
+    // -------------------- SELF-TESTS (console) --------------------
+    function runSelfTests() {
+      try {
+        var r1 = analyzeMessage(SAMPLES.bank);
+        console.assert(r1.level === 'high', 'Bank sample should be HIGH', r1);
+        var r2 = analyzeMessage(SAMPLES.delivery);
+        console.assert(r2.level === 'high', 'Delivery sample should be HIGH', r2);
+        var r2b = analyzeMessage('Your parcel is held. Pay 150 LKR redelivery charge here: bit.ly/parcel-lk');
+        console.assert(r2b.level === 'high', 'Pasted delivery-fee message should be HIGH', r2b);
+        var r3 = analyzeMessage(SAMPLES.prize);
+        console.assert(r3.level === 'high' || r3.level === 'caution', 'Prize sample should be flagged', r3);
+        var r4 = analyzeMessage(SAMPLES.safe);
+        console.assert(r4.level === 'safe', 'Safe sample should be SAFE', r4);
+        var r5 = analyzeMessage('Hello mum, I will be home at 6pm.');
+        console.assert(r5.level === 'safe', 'Normal message should be SAFE', r5);
+        var r5b = analyzeMessage('Hi Dad, I will call you after work.');
+        console.assert(r5b.level === 'safe', 'Normal family message should be SAFE', r5b);
+        var r7 = analyzeMessage('Hi Mum, I lost my phone. Please send $500 to this new number to pay my bills.');
+        console.assert(r7.level === 'high', 'Hi Mum lost-phone scam should be HIGH', r7);
+        var r8 = analyzeMessage('Dad, I’m in trouble and need $300 immediately. Can you help?');
+        console.assert(r8.level === 'high', 'Hi Dad emergency scam should be HIGH', r8);
+        var r9 = analyzeMessage('SunPass Notice: You have an outstanding toll balance of $3.17. Failure to pay by 04/25/2026 may result in additional fees. Pay now: sunpass-tolls-pay[.]com');
+        console.assert(r9.level === 'high', 'Toll scam should be HIGH', r9);
+        var r10 = analyzeMessage('Hi, I’m Sarah from TalentBridge Recruiting. We have a remote product review position paying $200-400/day, flexible hours, no experience needed. Interested? Reply YES for details.');
+        console.assert(r10.level === 'high', 'Job scam should be HIGH', r10);
+        var r11 = analyzeMessage('Amazon Security: Unusual sign-in detected on your account from Romania. Your account has been temporarily limited. Verify now to restore access: amazon-secure-login[.]co');
+        console.assert(r11.level === 'high', 'Amazon impersonation should be HIGH', r11);
+        var r12 = analyzeMessage('IRS FINAL NOTICE: You owe $1,847 in unpaid taxes. Failure to pay within 24 hours will result in arrest warrant. Call immediately: 1-800-555-0174 or pay at: irs-payment-portal[.]com');
+        console.assert(r12.level === 'high', 'IRS scam should be HIGH', r12);
+        var r13 = analyzeMessage('Hey, I know this is out of nowhere but I saw your profile and I really wanted to reach out. I’m Marcus, I work in international logistics. Are you single?');
+        console.assert(r13.level === 'high', 'Romance scam should be HIGH', r13);
+        var r6 = analyzeMessage('Visit http://192.168.0.1/login and enter password now');
+        console.assert(r6.level === 'high', 'IP+password+urgency should be HIGH', r6);
+      } catch (e) {
+        console.warn('Self-test error', e);
+      }
+    }
+
+    // -------------------- INIT --------------------
+    function init() {
+      bindEvents();
+      updateCharCount();
+      applyLanguage('en');
+      runSelfTests();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+
+  })();
+  </script>
+</body>
+</html>
